@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { CATEGORIES } from "../utils/status";
+import { buildBookPayload } from "../utils/bookHelpers";
 
 const STATUS_OPTIONS = [
   { value: "rencana", label: "Rencana" },
@@ -95,24 +96,8 @@ export default function BookForm({ initialBook, onClose, onSubmitBook }) {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!formData.title.trim() || !formData.author.trim() || !formData.year)
-      return;
-
-    const trimmedCover = formData.coverUrl.trim();
-    const payload = {
-      title: formData.title.trim(),
-      author: formData.author.trim(),
-      category: formData.category,
-      year: parseInt(formData.year, 10),
-      pages: parseInt(formData.pages, 10) || 0,
-      status: formData.status,
-    };
-
-    if (trimmedCover) {
-      payload.coverUrl = trimmedCover;
-    } else if (initialBook) {
-      payload.coverUrl = null;
-    }
+    const payload = buildBookPayload(formData, Boolean(initialBook));
+    if (!payload) return;
 
     setSubmitting(true);
     try {

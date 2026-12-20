@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { useDebounce } from "./hooks/useDebounce";
 import Header from "./components/Header";
 import StatsBar from "./components/StatsBar";
 import BookForm from "./components/BookForm";
@@ -31,15 +32,22 @@ function Dashboard({ user, onLogout }) {
   const [toast, setToast] = useState("");
   const [modalBook, setModalBook] = useState(null);
 
-  const showToast = (msg) => {
+  // Debounce: request ke server baru dikirim setelah user berhenti mengetik 400 ms.
+  const debouncedSearch = useDebounce(filters.search, 400);
+
+  const showToast = useCallback((msg) => {
     setToast(msg);
     setTimeout(() => setToast(""), 2400);
-  };
+  }, []);
 
   const loadData = useCallback(async () => {
     try {
       const [list, summary] = await Promise.all([
-        fetchBooks(filters),
+        fetchBooks({
+          status: filters.status,
+          category: filters.category,
+          search: debouncedSearch,
+        }),
         fetchStats(),
       ]);
       setBooks(list);
@@ -50,23 +58,26 @@ function Dashboard({ user, onLogout }) {
     } finally {
       setLoading(false);
     }
-  }, [filters]);
+  }, [filters.status, filters.category, debouncedSearch]);
 
   useEffect(() => {
-    const t = setTimeout(loadData, 220);
+    const t = setTimeout(loadData, 0);
     return () => clearTimeout(t);
   }, [loadData]);
 
-  const runAction = async (action, successMessage) => {
-    try {
-      await action();
-      await loadData();
-      if (successMessage) showToast(successMessage);
-    } catch (err) {
-      setError(err.message);
-      throw err;
-    }
-  };
+  const runAction = useCallback(
+    async (action, successMessage) => {
+      try {
+        await action();
+        await loadData();
+        if (successMessage) showToast(successMessage);
+      } catch (err) {
+        setError(err.message);
+        throw err;
+      }
+    },
+    [loadData, showToast],
+  );
 
   const handleSaveBook = (payload, bookId) => {
     if (bookId) {
@@ -78,14 +89,24 @@ function Dashboard({ user, onLogout }) {
     return runAction(() => createBook(payload), "Buku ditambahkan ke koleksi.");
   };
 
-  const handleChangeStatus = (bookId, status) =>
-    runAction(
-      () => updateBook(bookId, { status }),
-      "Status bacaan diperbarui.",
-    ).catch(() => {});
+  const handleChangeStatus = useCallback(
+    (bookId, status) =>
+      runAction(
+        () => updateBook(bookId, { status }),
+        "Status bacaan diperbarui.",
+      ).catch(() => {}),
+    [runAction],
+  );
 
-  const handleDeleteBook = (id) =>
-    runAction(() => deleteBook(id), "Buku dihapus dari arsip.").catch(() => {});
+  const handleDeleteBook = useCallback(
+    (id) =>
+      runAction(() => deleteBook(id), "Buku dihapus dari arsip.").catch(
+        () => {},
+      ),
+    [runAction],
+  );
+
+  const handleEditBook = useCallback((book) => setModalBook(book), []);
 
   const handleSelectStatusFilter = (status) => {
     setFilters((prev) => ({
@@ -138,7 +159,7 @@ function Dashboard({ user, onLogout }) {
                 filters.status || filters.category || filters.search,
               )}
               onResetFilter={() => setFilters(EMPTY_FILTERS)}
-              onEditBook={(book) => setModalBook(book)}
+              onEditBook={handleEditBook}
               onDeleteBook={handleDeleteBook}
               onChangeStatus={handleChangeStatus}
             />

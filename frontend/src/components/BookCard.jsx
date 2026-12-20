@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { memo, useState } from "react";
 import { STATUS_LABEL } from "../utils/status";
+import { toThumbnailUrl } from "../utils/cover";
 
 const STATUS_STYLE = {
   selesai: "status-done",
@@ -26,16 +27,19 @@ function CoverThumbnail({ title, coverUrl }) {
 
   return (
     <img
-      src={coverUrl}
+      src={toThumbnailUrl(coverUrl)}
       alt={`Sampul ${title}`}
       className="book-cover-img"
+      width={52}
+      height={76}
       loading="lazy"
+      decoding="async"
       onError={() => setFailed(true)}
     />
   );
 }
 
-export default function BookCard({
+function BookCard({
   book,
   onEditBook,
   onDeleteBook,
@@ -118,3 +122,5 @@ export default function BookCard({
     </li>
   );
 }
+
+export default memo(BookCard);
