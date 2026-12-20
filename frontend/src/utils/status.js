@@ -1,9 +1,7 @@
-// Backend memakai nilai enum: rencana | sedang | selesai.
-// UI menampilkan label bahasa Indonesia.
 export const STATUS_LABEL = {
-  rencana: "Rencana Dibaca",
+  rencana: "Rencana",
   sedang: "Sedang Dibaca",
-  selesai: "Selesai Dibaca",
+  selesai: "Selesai",
 };
 
 export const NEXT_STATUS = {
@@ -13,9 +11,18 @@ export const NEXT_STATUS = {
 };
 
 export const CATEGORIES = [
+  "Fiksi",
+  "Sastra",
   "Filsafat",
   "Sejarah",
   "Sains & Teknologi",
   "Ekonomi",
-  "Sastra",
+  "Bisnis & Keuangan",
+  "Psikologi",
+  "Pengembangan Diri",
+  "Biografi",
+  "Agama & Spiritualitas",
+  "Politik & Sosial",
+  "Pendidikan",
+  "Lainnya",
 ];
