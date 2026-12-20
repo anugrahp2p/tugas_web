@@ -9,14 +9,24 @@ import {
   MaxLength,
   Min,
   MinLength,
+  ValidateIf,
 } from 'class-validator';
 
 export const CATEGORIES = [
+  'Fiksi',
+  'Sastra',
   'Filsafat',
   'Sejarah',
   'Sains & Teknologi',
   'Ekonomi',
-  'Sastra',
+  'Bisnis & Keuangan',
+  'Psikologi',
+  'Pengembangan Diri',
+  'Biografi',
+  'Agama & Spiritualitas',
+  'Politik & Sosial',
+  'Pendidikan',
+  'Lainnya',
 ] as const;
 
 export const STATUSES = ['rencana', 'sedang', 'selesai'] as const;
@@ -52,6 +62,7 @@ export class CreateBookDto {
   status?: ReadingStatus;
 
   @IsOptional()
+  @ValidateIf((_, value) => value !== null)
   @IsString()
   @Matches(
     /^(https?:\/\/.+|data:image\/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+)$/,
@@ -61,5 +72,5 @@ export class CreateBookDto {
     },
   )
   @MaxLength(500000)
-  coverUrl?: string;
+  coverUrl?: string | null;
 }

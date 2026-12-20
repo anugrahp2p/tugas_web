@@ -1,5 +1,4 @@
 import { clearSession, getToken } from "./auth";
-import { buildBooksQuery } from "../utils/bookHelpers";
 
 const BASE_URL = import.meta.env.VITE_API_URL ?? "http://localhost:3001";
 
@@ -39,8 +38,13 @@ async function request(path, options = {}) {
   return body;
 }
 
-export function fetchBooks(filters = {}) {
-  return request(`/books${buildBooksQuery(filters)}`);
+export function fetchBooks({ status, category, search } = {}) {
+  const params = new URLSearchParams();
+  if (status) params.set("status", status);
+  if (category) params.set("category", category);
+  if (search) params.set("search", search);
+  const qs = params.toString();
+  return request(`/books${qs ? `?${qs}` : ""}`);
 }
 
 export const fetchStats = () => request("/books/stats");
@@ -53,7 +57,6 @@ export const updateBook = (id, data) =>
 
 export const deleteBook = (id) => request(`/books/${id}`, { method: "DELETE" });
 
-// Fitur AI (Tugas 13): hasilnya hanya DRAF untuk mengisi form, tidak tersimpan otomatis.
 export const draftBookFromText = (text) =>
   request("/ai/book-draft", { method: "POST", body: JSON.stringify({ text }) });
 

@@ -1,4 +1,5 @@
 const BASE_URL = import.meta.env.VITE_API_URL ?? "http://localhost:3001";
+
 const TOKEN_KEY = "arsipindex_token";
 const USER_KEY = "arsipindex_user";
 
@@ -17,9 +18,16 @@ export function saveSession({ accessToken, user }) {
   localStorage.setItem(USER_KEY, JSON.stringify(user));
 }
 
+export function saveUser(user) {
+  localStorage.setItem(USER_KEY, JSON.stringify(user));
+}
+
 export function clearSession() {
   localStorage.removeItem(TOKEN_KEY);
   localStorage.removeItem(USER_KEY);
+  Object.keys(localStorage)
+    .filter((key) => key.startsWith("arsipindex_cache_"))
+    .forEach((key) => localStorage.removeItem(key));
 }
 
 async function authRequest(path, payload) {
@@ -49,5 +57,5 @@ async function authRequest(path, payload) {
 export const login = (email, password) =>
   authRequest("/auth/login", { email, password });
 
-export const register = (email, password) =>
-  authRequest("/auth/register", { email, password });
+export const register = (name, email, password) =>
+  authRequest("/auth/register", { name, email, password });
